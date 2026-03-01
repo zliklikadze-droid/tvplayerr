@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TV Box Fast Switch</title>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+<style>
+body{
+  margin:0;
+  background:black;
+  overflow:hidden;
+  font-family:Arial;
+  color:white;
+}
+
+#player{
+  position:relative;
+  width:100%;
+  height:100vh;
+}
+
+.channel-container{
+  position:absolute;
+  width:100%;
+  height:100%;
+  display:none;
+}
+
+video, iframe{
+  width:100%;
+  height:100%;
+  border:none;
+}
+
+#channelName{
+  position:absolute;
+  bottom:40px;
+  left:50%;
+  transform:translateX(-50%);
+  background:rgba(0,0,0,0.7);
+  padding:15px 30px;
+  border-radius:40px;
+  font-size:22px;
+}
+
+.arrow-btn{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:60px;
+  background:rgba(0,0,0,0.5);
+  border:none;
+  color:white;
+  cursor:pointer;
+  padding:20px;
+  z-index:5;
+}
+
+#prev{ left:10px; }
+#next{ right:10px; }
+</style>
+</head>
+
+<body tabindex="0">
+
+<div id="player"></div>
+<div id="channelName">იტვირთება...</div>
+
+<button id="prev" class="arrow-btn" onclick="prevChannel()">◀</button>
+<button id="next" class="arrow-btn" onclick="nextChannel()">▶</button>
+
+<script>
+
+const channels = [
+  { name: "რუსთავი 2", url: "https://www.televizia.org/rustavi2/" },
+         { name: "იმედი LIVE", url: "https://www.imedi.ge/ge/live" },
+          { name: "GDS", url: "https://www.televizia.org/gds/" },
+          { name: "TV პირველი", url: "https://www.televizia.org/tvpirveli/" },
+          { name: "ფორმულა", url: "https://www.televizia.org/formula/" },
+          { name: "კომედი არხი", url: "https://www.televizia.org/comedy-arxi/" },
+          { name: "მარაო", url: "https://www.televizia.org/marao/" },
+         { name: "სილქუნივერსალი", url: "https://www.televizia.org/silk-universal/" },
+		 { name: "პირველი არხი სპორტი", url: "https://player.1tv.ge/2tv" },
+		 { name: "პირველი არხი", url: "https://televiziebi.tv/9-pirveli-arxi-live.html" },
+		 { name: "თრიალეთი", url: "https://televiziebi.tv/34-trialeti_live_televizia_trialeti_laivi.html" },
+		 { name: "რიონი", url: "https://www.televizia.org/rioni/" },
+		 { name: "კავკასია", url: "https://www.televizia.org/kavkasia/" },
+		 { name: "TV 24", url: "https://www.televizia.org/tv24/" },
+		 { name: "tvc", url: "https://televizia.news/tvc#0" },
+		 { name: "MEGA TV", url: "https://megatv.ge/live/" },
+];
+
+let currentIndex = 0;
+let players = [];
+
+const playerDiv = document.getElementById("player");
+const nameDiv = document.getElementById("channelName");
+
+// ===== Preload ყველა არხი =====
+function createPlayers(){
+
+  channels.forEach((ch, i)=>{
+
+    const container = document.createElement("div");
+    container.className = "channel-container";
+
+    if(ch.url.includes(".m3u8")){
+
+      const video = document.createElement("video");
+      video.autoplay = true;
+      video.muted = true;
+      video.controls = false;
+
+      if(Hls.isSupported()){
+        const hls = new Hls();
+        hls.loadSource(ch.url);
+        hls.attachMedia(video);
+      }else{
+        video.src = ch.url;
+      }
+
+      container.appendChild(video);
+
+    }else{
+
+      const iframe = document.createElement("iframe");
+      iframe.src = ch.url;
+      iframe.allowFullscreen = true;
+
+      container.appendChild(iframe);
+    }
+
+    playerDiv.appendChild(container);
+    players.push(container);
+  });
+
+}
+
+// ===== არხის ჩვენება =====
+function loadChannel(index){
+
+  players.forEach(p => p.style.display="none");
+
+  players[index].style.display="block";
+
+  nameDiv.textContent = `${index+1}/${channels.length} — ${channels[index].name}`;
+
+  currentIndex = index;
+
+  document.body.focus();
+}
+
+// ===== გადართვა =====
+function nextChannel(){
+  currentIndex = (currentIndex+1) % channels.length;
+  loadChannel(currentIndex);
+}
+
+function prevChannel(){
+  currentIndex = (currentIndex-1+channels.length) % channels.length;
+  loadChannel(currentIndex);
+}
+
+// ===== პულტის ისრები =====
+document.addEventListener("keydown", function(e){
+
+  switch(e.key){
+
+    case "ArrowRight":
+    case "ArrowDown":
+      nextChannel();
+      break;
+
+    case "ArrowLeft":
+    case "ArrowUp":
+      prevChannel();
+      break;
+  }
+
+});
+
+// დაწყება
+createPlayers();
+loadChannel(0);
+
+</script>
+</body>
+</html>
